@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: company-x-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: company_x_auth
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: company-x-backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - DB_DATABASE=company_x_auth
+      - JWT_SECRET=super-secret-key
+      - MFA_ENCRYPTION_KEY=32-character-long-secret-key-123
+      - AZURE_CLIENT_ID=your-azure-client-id
+      - AZURE_TENANT_ID=your-azure-tenant-id
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
